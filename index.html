@@ -11,6 +11,14 @@
     <style>
         body {
             font-family: 'Roboto', sans-serif;
+            cursor: url('cursor-32.png'), auto;
+            cursor: -webkit-image-set(url('cursor-32.png') 1x, url('cursor-64.png') 2x), auto;
+            cursor: image-set(url('cursor-32.png') 1x, url('cursor-64.png') 2x), auto;
+        }
+        a, .nav-link {
+            cursor: url('cursor-blue-32.png'), pointer;
+            cursor: -webkit-image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
+            cursor: image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
         }
         .content-blurb {
             display: none;
@@ -19,7 +27,9 @@
             display: block;
         }
         .nav-link {
-            cursor: pointer;
+            cursor: url('cursor-blue-32.png'), pointer;
+            cursor: -webkit-image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
+            cursor: image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
             transition: opacity 0.2s;
         }
         .nav-link:hover {
