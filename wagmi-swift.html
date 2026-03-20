@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wagmi-swift</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Prevent flash: apply dark class before paint -->
+    <script>
+        ;(function() {
+            var saved = localStorage.getItem('wagmi-swift-theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* -- Light mode (default) -- */
+        :root {
+            --bg-primary: #f8f8f8;
+            --bg-surface: #ffffff;
+            --bg-code: #fafafa;
+            --bg-code-highlight: rgba(0, 0, 0, 0.03);
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b6b6b;
+            --text-tertiary: #999999;
+            --border-color: #e5e5e5;
+            --border-color-light: #eeeeee;
+            --accent: #3451b2;
+            --accent-dim: rgba(52, 81, 178, 0.10);
+            --accent-text: #3451b2;
+            --sidebar-hover-bg: rgba(0, 0, 0, 0.03);
+            --code-inline-bg: rgba(0, 0, 0, 0.05);
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --callout-info-bg: rgba(59, 130, 246, 0.06);
+            --callout-info-border: #3b82f6;
+            --callout-tip-bg: rgba(34, 197, 94, 0.06);
+            --callout-tip-border: #22c55e;
+            --callout-warning-bg: rgba(245, 158, 11, 0.06);
+            --callout-warning-border: #f59e0b;
+
+            --syn-keyword: #8839ef;
+            --syn-string: #40a02b;
+            --syn-type: #df8e1d;
+            --syn-func: #1e66f5;
+            --syn-comment: #9ca0b0;
+            --syn-property: #e64553;
+            --syn-number: #fe640b;
+            --syn-punctuation: #7c7f93;
+            --code-text: #4c4f69;
+
+            --sidebar-width: 280px;
+            --header-height: 56px;
+            --content-max-width: 768px;
+        }
+
+        /* -- Dark mode -- */
+        html.dark {
+            --bg-primary: #151515;
+            --bg-surface: #1c1c1c;
+            --bg-code: #1a1a1a;
+            --bg-code-highlight: rgba(255, 255, 255, 0.04);
+            --text-primary: #eeeeee;
+            --text-secondary: #a0a0a0;
+            --text-tertiary: #707070;
+            --border-color: #2a2a2a;
+            --border-color-light: #232323;
+            --accent: #a8b1ff;
+            --accent-dim: rgba(168, 177, 255, 0.12);
+            --accent-text: #a8b1ff;
+            --sidebar-hover-bg: rgba(255, 255, 255, 0.04);
+            --code-inline-bg: rgba(255, 255, 255, 0.06);
+            --header-bg: rgba(28, 28, 28, 0.85);
+            --callout-info-bg: rgba(100, 160, 255, 0.08);
+            --callout-info-border: #4a8fff;
+            --callout-tip-bg: rgba(80, 200, 120, 0.08);
+            --callout-tip-border: #50c878;
+            --callout-warning-bg: rgba(255, 180, 50, 0.08);
+            --callout-warning-border: #ffb432;
+
+            --syn-keyword: #c792ea;
+            --syn-string: #c3e88d;
+            --syn-type: #ffcb6b;
+            --syn-func: #82aaff;
+            --syn-comment: #546e7a;
+            --syn-property: #f07178;
+            --syn-number: #f78c6c;
+            --syn-punctuation: #89ddff;
+            --code-text: #eeeeee;
+        }
+
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        /* ---- Header ---- */
+        .site-header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--header-height);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center;
+            padding: 0 24px; z-index: 100;
+            backdrop-filter: blur(12px);
+            background: var(--header-bg);
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .header-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; max-width: 1440px; margin: 0 auto;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; color: var(--text-primary);
+            font-weight: 600; font-size: 15px; letter-spacing: -0.01em;
+        }
+        .logo-icon {
+            width: 28px; height: 28px; background: var(--accent);
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px; color: #fff;
+        }
+        html.dark .logo-icon { color: #000; }
+        .header-nav { display: flex; align-items: center; gap: 24px; }
+        .header-nav a {
+            color: var(--text-secondary); text-decoration: none;
+            font-size: 14px; font-weight: 450; transition: color 0.15s;
+        }
+        .header-nav a:hover { color: var(--text-primary); }
+        .header-nav a.active { color: var(--text-primary); }
+        .version-badge {
+            font-size: 12px; color: var(--accent-text); background: var(--accent-dim);
+            padding: 2px 8px; border-radius: 10px; font-weight: 500;
+        }
+        .github-link { color: var(--text-secondary); transition: color 0.15s; }
+        .github-link:hover { color: var(--text-primary); }
+
+        /* ---- Theme Toggle ---- */
+        .theme-toggle {
+            display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border: none; background: none;
+            cursor: pointer; color: var(--text-secondary); border-radius: 6px;
+            transition: color 0.15s, background-color 0.15s;
+        }
+        .theme-toggle:hover { color: var(--text-primary); background: var(--sidebar-hover-bg); }
+        .theme-toggle .icon-sun { display: block; }
+        .theme-toggle .icon-moon { display: none; }
+        html.dark .theme-toggle .icon-sun { display: none; }
+        html.dark .theme-toggle .icon-moon { display: block; }
+
+        /* ---- Layout ---- */
+        .layout {
+            display: flex; margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        /* ---- Sidebar ---- */
+        .sidebar {
+            position: fixed; top: var(--header-height); left: 0; bottom: 0;
+            width: var(--sidebar-width); background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto; padding: 20px 16px 40px;
+            scrollbar-width: thin; scrollbar-color: var(--border-color) transparent;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        .sidebar-section { margin-bottom: 24px; }
+        .sidebar-section-title {
+            font-size: 12px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-primary);
+            padding: 6px 12px; margin-bottom: 2px;
+        }
+        .sidebar-link {
+            display: block; font-size: 13.5px; color: var(--text-secondary);
+            text-decoration: none; padding: 5px 12px; border-radius: 6px;
+            transition: all 0.12s; font-weight: 400;
+        }
+        .sidebar-link:hover { color: var(--text-primary); background: var(--sidebar-hover-bg); }
+        .sidebar-link.active { color: var(--accent-text); background: var(--accent-dim); font-weight: 500; }
+
+        /* Collapsible sidebar sections */
+        .sidebar-section-title.collapsible { cursor: pointer; user-select: none; }
+        .sidebar-section-title.collapsible::after {
+            content: ''; display: inline-block; width: 0; height: 0;
+            border-left: 4px solid transparent; border-right: 4px solid transparent;
+            border-top: 5px solid var(--text-tertiary);
+            margin-left: 6px; vertical-align: middle;
+            transition: transform 0.15s;
+        }
+        .sidebar-section-title.collapsible.collapsed::after { transform: rotate(-90deg); }
+        .sidebar-section-links { overflow: hidden; transition: max-height 0.2s ease; }
+        .sidebar-section-links.collapsed { max-height: 0 !important; }
+
+        /* ---- Main Content ---- */
+        .main {
+            margin-left: var(--sidebar-width); flex: 1;
+            display: flex; justify-content: center;
+            padding: 40px 48px 80px; min-width: 0;
+        }
+        .content { max-width: var(--content-max-width); width: 100%; }
+        .content h1 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 16px; line-height: 1.2; }
+        .content h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; margin-top: 48px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); line-height: 1.3; }
+        .content h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin-top: 32px; margin-bottom: 12px; }
+        .content p { color: var(--text-secondary); margin-bottom: 16px; font-size: 15px; line-height: 1.7; }
+        .content a { color: var(--accent-text); text-decoration: underline; text-decoration-color: rgba(52, 81, 178, 0.3); text-underline-offset: 2px; transition: text-decoration-color 0.15s; }
+        html.dark .content a { text-decoration-color: rgba(168, 177, 255, 0.3); }
+        .content a:hover { text-decoration-color: var(--accent-text); }
+        .content ul, .content ol { margin-bottom: 16px; padding-left: 20px; }
+        .content li { color: var(--text-secondary); font-size: 15px; line-height: 1.7; margin-bottom: 6px; }
+        .content li strong { color: var(--text-primary); font-weight: 600; }
+        .subtitle { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 32px; line-height: 1.6; }
+
+        /* ---- Code Blocks ---- */
+        .code-block { background: var(--bg-code); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 24px; overflow: hidden; transition: background-color 0.2s, border-color 0.2s; }
+        .code-block-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border-color); font-size: 13px; color: var(--text-tertiary); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+        .code-block pre { padding: 16px 20px; overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; line-height: 1.65; color: var(--code-text); scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+        .code-block pre::-webkit-scrollbar { height: 4px; }
+        .code-block pre::-webkit-scrollbar-track { background: transparent; }
+        .code-block pre::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        .code-inline { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.875em; background: var(--code-inline-bg); padding: 2px 6px; border-radius: 4px; color: var(--text-primary); }
+        .code-keyword { color: var(--syn-keyword); }
+        .code-string { color: var(--syn-string); }
+        .code-type { color: var(--syn-type); }
+        .code-func { color: var(--syn-func); }
+        .code-comment { color: var(--syn-comment); }
+        .code-property { color: var(--syn-property); }
+        .code-number { color: var(--syn-number); }
+        .code-punctuation { color: var(--syn-punctuation); }
+        .code-highlight { display: block; background: var(--bg-code-highlight); margin: 0 -20px; padding: 0 20px; border-left: 2px solid var(--accent); }
+
+        /* ---- Callouts ---- */
+        .callout { border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; border-left: 3px solid; font-size: 14px; }
+        .callout p { font-size: 14px; margin-bottom: 0; }
+        .callout-title { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+        .callout.info { background: var(--callout-info-bg); border-color: var(--callout-info-border); }
+        .callout.info .callout-title { color: var(--callout-info-border); }
+        .callout.tip { background: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
+        .callout.tip .callout-title { color: var(--callout-tip-border); }
+        .callout.warning { background: var(--callout-warning-bg); border-color: var(--callout-warning-border); }
+        .callout.warning .callout-title { color: var(--callout-warning-border); }
+
+        /* ---- Tabs ---- */
+        .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border-color); margin-bottom: 0; }
+        .tab { padding: 8px 16px; font-size: 13.5px; color: var(--text-tertiary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; font-family: 'JetBrains Mono', ui-monospace, monospace; background: none; border-top: none; border-left: none; border-right: none; }
+        .tab:hover { color: var(--text-secondary); }
+        .tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        hr { border: none; border-top: 1px solid var(--border-color); margin: 40px 0; }
+
+        /* ---- Feature Grid ---- */
+        .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 32px; }
+        .feature-card { padding: 16px 20px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-surface); transition: border-color 0.15s, background-color 0.2s; }
+        .feature-card:hover { border-color: var(--text-tertiary); }
+        .feature-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .feature-card p { font-size: 13px; color: var(--text-tertiary); margin-bottom: 0; line-height: 1.5; }
+
+        /* ---- Page Nav ---- */
+        .page-nav { display: flex; justify-content: space-between; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border-color); }
+        .page-nav a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 8px; transition: border-color 0.15s; min-width: 160px; }
+        .page-nav a:hover { border-color: var(--text-tertiary); }
+        .page-nav-label { font-size: 12px; color: var(--text-tertiary); font-weight: 500; }
+        .page-nav-title { font-size: 14px; color: var(--accent-text); font-weight: 500; }
+        .page-nav .next { margin-left: auto; text-align: right; }
+
+        /* ---- Tables ---- */
+        .content table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px; }
+        .content th { text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--border-color); color: var(--text-primary); font-weight: 600; }
+        .content td { padding: 8px 12px; border-bottom: 1px solid var(--border-color-light); color: var(--text-secondary); }
+        .content tr:last-child td { border-bottom: none; }
+
+        /* ---- Param Block ---- */
+        .param-type { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent-text); }
+
+        /* ---- Mobile ---- */
+        .mobile-menu-btn { display: none; background: none; border: none; color: var(--text-primary); cursor: pointer; padding: 8px; }
+        @media (max-width: 1080px) {
+            .sidebar { display: none; }
+            .sidebar.open { display: block; z-index: 99; width: 100%; }
+            .main { margin-left: 0; padding: 24px 20px 60px; }
+            .content h1 { font-size: 1.75rem; }
+            .content h2 { font-size: 1.25rem; }
+            .mobile-menu-btn { display: block; }
+            .header-nav { display: none; }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div style="display: flex; align-items: center; gap: 24px;">
+                <a href="#/getting-started" class="logo">
+                    <div class="logo-icon">W</div>
+                    wagmi-swift
+                </a>
+                <span class="version-badge">v0.1.0</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <nav class="header-nav">
+                    <a href="#/getting-started" class="active">Docs</a>
+                    <a href="#" onclick="return false;">Examples</a>
+                </nav>
+                <a href="https://github.com/backseats/wagmi-swift" class="github-link" aria-label="GitHub">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                </a>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <button class="mobile-menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Introduction</div>
+                <a href="#/getting-started" class="sidebar-link">Getting Started</a>
+                <a href="#/why" class="sidebar-link">Why wagmi-swift</a>
+                <a href="#/installation" class="sidebar-link">Installation</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Guides</div>
+                <a href="#/guides/connect-wallet" class="sidebar-link">Connect Wallet</a>
+                <a href="#/guides/send-transaction" class="sidebar-link">Send Transaction</a>
+                <a href="#/guides/read-contract" class="sidebar-link">Read from Contract</a>
+                <a href="#/guides/write-contract" class="sidebar-link">Write to Contract</a>
+                <a href="#/guides/sign-message" class="sidebar-link">Sign Message</a>
+                <a href="#/guides/ens" class="sidebar-link">ENS Integration</a>
+                <a href="#/guides/error-handling" class="sidebar-link">Error Handling</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Configuration</div>
+                <a href="#/config/wagmi-config" class="sidebar-link">WagmiConfig</a>
+                <a href="#/config/chains" class="sidebar-link">Chains</a>
+                <a href="#/config/connectors" class="sidebar-link">Connectors</a>
+                <a href="#/config/storage" class="sidebar-link">Storage</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Connection</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseAccount" class="sidebar-link">UseAccount</a>
+                    <a href="#/hooks/UseChainId" class="sidebar-link">UseChainId</a>
+                    <a href="#/hooks/UseChains" class="sidebar-link">UseChains</a>
+                    <a href="#/hooks/UseConfig" class="sidebar-link">UseConfig</a>
+                    <a href="#/hooks/UseConnect" class="sidebar-link">UseConnect</a>
+                    <a href="#/hooks/UseConnection" class="sidebar-link">UseConnection</a>
+                    <a href="#/hooks/UseConnections" class="sidebar-link">UseConnections</a>
+                    <a href="#/hooks/UseConnectors" class="sidebar-link">UseConnectors</a>
+                    <a href="#/hooks/UseDisconnect" class="sidebar-link">UseDisconnect</a>
+                    <a href="#/hooks/UseReconnect" class="sidebar-link">UseReconnect</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Account &amp; Chain</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseSwitchAccount" class="sidebar-link">UseSwitchAccount</a>
+                    <a href="#/hooks/UseSwitchChain" class="sidebar-link">UseSwitchChain</a>
+                    <a href="#/hooks/UseSwitchConnection" class="sidebar-link">UseSwitchConnection</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Client</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseClient" class="sidebar-link">UseClient</a>
+                    <a href="#/hooks/UseConnectorClient" class="sidebar-link">UseConnectorClient</a>
+                    <a href="#/hooks/UsePublicClient" class="sidebar-link">UsePublicClient</a>
+                    <a href="#/hooks/UseWalletClient" class="sidebar-link">UseWalletClient</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Balance &amp; Token</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseBalance" class="sidebar-link">UseBalance</a>
+                    <a href="#/hooks/UseToken" class="sidebar-link">UseToken</a>
+                    <a href="#/hooks/UseTokenBalance" class="sidebar-link">UseTokenBalance</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Block</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseBlobBaseFee" class="sidebar-link">UseBlobBaseFee</a>
+                    <a href="#/hooks/UseBlock" class="sidebar-link">UseBlock</a>
+                    <a href="#/hooks/UseBlockNumber" class="sidebar-link">UseBlockNumber</a>
+                    <a href="#/hooks/UseBlockTransactionCount" class="sidebar-link">UseBlockTransactionCount</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Contract</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseBytecode" class="sidebar-link">UseBytecode</a>
+                    <a href="#/hooks/UseCall" class="sidebar-link">UseCall</a>
+                    <a href="#/hooks/UseContractEvents" class="sidebar-link">UseContractEvents</a>
+                    <a href="#/hooks/UseReadContract" class="sidebar-link">UseReadContract</a>
+                    <a href="#/hooks/UseReadContracts" class="sidebar-link">UseReadContracts</a>
+                    <a href="#/hooks/UseStorageAt" class="sidebar-link">UseStorageAt</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Transaction</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseDeployContract" class="sidebar-link">UseDeployContract</a>
+                    <a href="#/hooks/UsePrepareTransactionRequest" class="sidebar-link">UsePrepareTransactionRequest</a>
+                    <a href="#/hooks/UseSendTransaction" class="sidebar-link">UseSendTransaction</a>
+                    <a href="#/hooks/UseSimulateContract" class="sidebar-link">UseSimulateContract</a>
+                    <a href="#/hooks/UseTransaction" class="sidebar-link">UseTransaction</a>
+                    <a href="#/hooks/UseTransactionConfirmations" class="sidebar-link">UseTransactionConfirmations</a>
+                    <a href="#/hooks/UseTransactionCount" class="sidebar-link">UseTransactionCount</a>
+                    <a href="#/hooks/UseTransactionReceipt" class="sidebar-link">UseTransactionReceipt</a>
+                    <a href="#/hooks/UseWriteContract" class="sidebar-link">UseWriteContract</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Gas &amp; Fees</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseEstimateFeesPerGas" class="sidebar-link">UseEstimateFeesPerGas</a>
+                    <a href="#/hooks/UseEstimateGas" class="sidebar-link">UseEstimateGas</a>
+                    <a href="#/hooks/UseEstimateMaxPriorityFeePerGas" class="sidebar-link">UseEstimateMaxPriorityFeePerGas</a>
+                    <a href="#/hooks/UseFeeHistory" class="sidebar-link">UseFeeHistory</a>
+                    <a href="#/hooks/UseGasPrice" class="sidebar-link">UseGasPrice</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">ENS</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseEnsAddress" class="sidebar-link">UseEnsAddress</a>
+                    <a href="#/hooks/UseEnsAvatar" class="sidebar-link">UseEnsAvatar</a>
+                    <a href="#/hooks/UseEnsName" class="sidebar-link">UseEnsName</a>
+                    <a href="#/hooks/UseEnsResolver" class="sidebar-link">UseEnsResolver</a>
+                    <a href="#/hooks/UseEnsText" class="sidebar-link">UseEnsText</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Signing</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseSignMessage" class="sidebar-link">UseSignMessage</a>
+                    <a href="#/hooks/UseSignTransaction" class="sidebar-link">UseSignTransaction</a>
+                    <a href="#/hooks/UseSignTypedData" class="sidebar-link">UseSignTypedData</a>
+                    <a href="#/hooks/UseVerifyMessage" class="sidebar-link">UseVerifyMessage</a>
+                    <a href="#/hooks/UseVerifyTypedData" class="sidebar-link">UseVerifyTypedData</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">Watch</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseWatchAsset" class="sidebar-link">UseWatchAsset</a>
+                    <a href="#/hooks/UseWatchBlockNumber" class="sidebar-link">UseWatchBlockNumber</a>
+                    <a href="#/hooks/UseWatchBlocks" class="sidebar-link">UseWatchBlocks</a>
+                    <a href="#/hooks/UseWatchContractEvent" class="sidebar-link">UseWatchContractEvent</a>
+                    <a href="#/hooks/UseWatchPendingTransactions" class="sidebar-link">UseWatchPendingTransactions</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title collapsible" onclick="toggleSection(this)">EIP-5792</div>
+                <div class="sidebar-section-links">
+                    <a href="#/hooks/UseCallsStatus" class="sidebar-link">UseCallsStatus</a>
+                    <a href="#/hooks/UseSendCalls" class="sidebar-link">UseSendCalls</a>
+                    <a href="#/hooks/UseShowCallsStatus" class="sidebar-link">UseShowCallsStatus</a>
+                    <a href="#/hooks/UseWaitForCallsStatus" class="sidebar-link">UseWaitForCallsStatus</a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Miscellaneous</div>
+                <a href="#/faq" class="sidebar-link">FAQ</a>
+                <a href="#/errors" class="sidebar-link">Errors</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="content" id="page-content">
+                <!-- Content loaded dynamically by router -->
+                <div style="display:flex;align-items:center;justify-content:center;min-height:300px;">
+                    <p style="color:var(--text-tertiary)">Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Content Scripts -->
+    <script>
+        // -- Page Registry --
+        var PAGE_REGISTRY = {};
+        function registerPages(pages) {
+            Object.keys(pages).forEach(function(key) {
+                PAGE_REGISTRY[key] = pages[key];
+            });
+        }
+    </script>
+    <script src="wagmi-swift/content/introduction.js"></script>
+    <script src="wagmi-swift/content/guides.js"></script>
+    <script src="wagmi-swift/content/configuration.js"></script>
+    <script src="wagmi-swift/content/hooks-connection.js"></script>
+    <script src="wagmi-swift/content/hooks-account-chain.js"></script>
+    <script src="wagmi-swift/content/hooks-client.js"></script>
+    <script src="wagmi-swift/content/hooks-balance-token.js"></script>
+    <script src="wagmi-swift/content/hooks-block.js"></script>
+    <script src="wagmi-swift/content/hooks-contract.js"></script>
+    <script src="wagmi-swift/content/hooks-transaction.js"></script>
+    <script src="wagmi-swift/content/hooks-gas-fees.js"></script>
+    <script src="wagmi-swift/content/hooks-ens.js"></script>
+    <script src="wagmi-swift/content/hooks-signing.js"></script>
+    <script src="wagmi-swift/content/hooks-watch.js"></script>
+    <script src="wagmi-swift/content/hooks-eip5792.js"></script>
+    <script src="wagmi-swift/content/miscellaneous.js"></script>
+
+    <script>
+        // -- Theme Toggle --
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('wagmi-swift-theme',
+                document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+            );
+        }
+
+        // -- Collapsible Sidebar Sections --
+        function toggleSection(el) {
+            el.classList.toggle('collapsed');
+            var links = el.nextElementSibling;
+            if (links) links.classList.toggle('collapsed');
+        }
+
+        // -- Router --
+        function getRoute() {
+            var hash = window.location.hash;
+            if (!hash || hash === '#' || hash === '#/') return '/getting-started';
+            return hash.substring(1);
+        }
+
+        function navigate(route) {
+            var page = PAGE_REGISTRY[route];
+            var contentEl = document.getElementById('page-content');
+
+            if (page) {
+                contentEl.innerHTML = page.content;
+                document.title = page.title + ' \u00b7 wagmi-swift';
+            } else {
+                contentEl.innerHTML = '<h1>Page Not Found</h1><p class="subtitle">This page hasn\u2019t been created yet. Check back soon.</p><div class="page-nav"><a href="#/getting-started"><span class="page-nav-label">\u2190 Back</span><span class="page-nav-title">Getting Started</span></a></div>';
+                document.title = 'Not Found \u00b7 wagmi-swift';
+            }
+
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(function(link) {
+                link.classList.remove('active');
+                var href = link.getAttribute('href');
+                if (href === '#' + route) {
+                    link.classList.add('active');
+                    // Expand parent section if collapsed
+                    var section = link.closest('.sidebar-section');
+                    if (section) {
+                        var title = section.querySelector('.sidebar-section-title.collapsed');
+                        var links = section.querySelector('.sidebar-section-links.collapsed');
+                        if (title) title.classList.remove('collapsed');
+                        if (links) links.classList.remove('collapsed');
+                    }
+                }
+            });
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+            document.querySelector('.main').scrollTo(0, 0);
+
+            // Close mobile sidebar
+            document.querySelector('.sidebar').classList.remove('open');
+        }
+
+        // Handle hash changes
+        window.addEventListener('hashchange', function() {
+            navigate(getRoute());
+        });
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', function() {
+            var route = getRoute();
+            if (window.location.hash !== '#' + route) {
+                window.location.hash = '#' + route;
+            } else {
+                navigate(route);
+            }
+        });
+
+        // Also fire on load in case DOMContentLoaded already passed
+        if (document.readyState !== 'loading') {
+            navigate(getRoute());
+        }
+    </script>
+</body>
+</html>
