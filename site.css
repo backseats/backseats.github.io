@@ -4,7 +4,10 @@
   font-weight: 100 900;
   font-display: swap;
 }
-:root { --hero-size: clamp(52px, 11vw, 86px); }
+:root {
+  --hero-size: clamp(52px, 11vw, 86px);
+  --sub-size: clamp(18px, 2.5vw, 25px);
+}
 body {
   margin: auto;
   padding: 0 6vw;
@@ -61,8 +64,15 @@ h1 {
   position: absolute;
   width: 100%;
   margin: 24px 0 0;
-  font-size: var(--hero-size);
-  line-height: 1;
+  font-size: var(--sub-size);
+  white-space: nowrap;
+  /* Tracks the subhead to the heading's width. Allo advance widths at 1px with
+     no tracking: "backseats" 4.8598px (less 8 gaps at -.025em), subhead 16.0781px
+     over 33 gaps. text-indent offsets the trailing spacing of both lines so the
+     edges line up. */
+  --sub-tracking: calc((var(--hero-size) * 4.6598 - var(--sub-size) * 16.0781) / 33);
+  letter-spacing: var(--sub-tracking);
+  text-indent: calc(var(--sub-tracking) + var(--hero-size) * .025);
 }
 h2 {
   font-size: 14px;
