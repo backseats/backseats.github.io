@@ -4,6 +4,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
+:root { --hero-size: clamp(52px, 11vw, 86px); }
 body {
   margin: auto;
   padding: 0 6vw;
@@ -49,7 +50,7 @@ nav [aria-current] { color: #999; }
 .hero div { position: relative; width: 100%; }
 h1 {
   margin: 0;
-  font-size: clamp(52px, 11vw, 86px);
+  font-size: var(--hero-size);
   line-height: 1;
   font-weight: inherit;
   font-kerning: normal;
@@ -60,7 +61,8 @@ h1 {
   position: absolute;
   width: 100%;
   margin: 24px 0 0;
-  font-size: clamp(18px, 2.5vw, 25px);
+  font-size: var(--hero-size);
+  line-height: 1;
 }
 h2 {
   font-size: 14px;
