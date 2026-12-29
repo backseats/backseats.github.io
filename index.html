@@ -1,107 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Backseats</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Parkinsans:wght@300;400;500&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            font-family: 'Roboto', sans-serif;
-            cursor: url('cursor-32.png'), auto;
-            cursor: -webkit-image-set(url('cursor-32.png') 1x, url('cursor-64.png') 2x), auto;
-            cursor: image-set(url('cursor-32.png') 1x, url('cursor-64.png') 2x), auto;
-        }
-        a, .nav-link {
-            cursor: url('cursor-blue-32.png'), pointer;
-            cursor: -webkit-image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
-            cursor: image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
-        }
-        .content-blurb {
-            display: none;
-        }
-        .content-blurb.active {
-            display: block;
-        }
-        .nav-link {
-            cursor: url('cursor-blue-32.png'), pointer;
-            cursor: -webkit-image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
-            cursor: image-set(url('cursor-blue-32.png') 1x, url('cursor-blue-64.png') 2x), pointer;
-            transition: opacity 0.2s;
-        }
-        .nav-link:hover {
-            opacity: 0.7;
-        }
-        .nav-link.active {
-            opacity: 1;
-            font-weight: 500;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backseats — Creator of art-toys on blockchains</title>
+  <meta name="description" content="Backseats — Creator of art-toys on blockchains">
+  <link rel="stylesheet" href="site.css">
 </head>
-<body class="bg-[#fafafa] text-[#1a1a1a] min-h-screen">
-    <div class="container mx-auto px-4 py-8 md:py-16">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-            <!-- Left Sidebar -->
-            <div class="md:col-span-1">
-                <h1 class="text-4xl md:text-5xl font-light mb-8 tracking-tight" style="font-family: 'Parkinsans', sans-serif;">Backseats</h1>
-                <nav class="space-y-4">
-                    <div class="nav-link active" data-category="about">About</div>
-                    <div class="nav-link" data-category="projects">Projects</div>
-                    <div class="nav-link" data-category="contact">Contact</div>
-                </nav>
-            </div>
-
-            <!-- Main Content Area -->
-            <div class="md:col-span-2">
-                <div id="content-area" class="min-h-[400px]">
-                    <!-- About Blurb -->
-                    <div class="content-blurb active" id="about">
-                        <h2 class="text-2xl md:text-3xl font-light mb-4">About</h2>
-                        <p class="text-lg md:text-xl font-light leading-relaxed text-[#2d2d2d]">
-                            This is a placeholder blurb about me. I'm working on building something interesting here.
-                            More details will be added soon as I continue to develop this space.
-                        </p>
-                    </div>
-
-                    <!-- Projects Blurb -->
-                    <div class="content-blurb" id="projects">
-                        <h2 class="text-2xl md:text-3xl font-light mb-4">Projects</h2>
-                        <ul class="space-y-3">
-                            <li><a href="viem-swift.html" class="text-lg md:text-xl font-light text-[#2d2d2d] hover:opacity-70 transition-opacity underline">viem-swift</a></li>
-                            <li><a href="wagmi-swift.html" class="text-lg md:text-xl font-light text-[#2d2d2d] hover:opacity-70 transition-opacity underline">wagmi-swift</a></li>
-                        </ul>
-                    </div>
-
-                    <!-- Contact Blurb -->
-                    <div class="content-blurb" id="contact">
-                        <h2 class="text-2xl md:text-3xl font-light mb-4">Contact</h2>
-                        <p class="text-lg md:text-xl font-light leading-relaxed text-[#2d2d2d]">
-                            Feel free to reach out if you'd like to get in touch. I'm always open to connecting
-                            with interesting people and exploring new opportunities.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+<body>
+  <nav aria-label="Main">
+    <a href="https://chonks.xyz">chonks</a>
+    <a href="projects.html">projects</a>
+    <a href="writing.html">writing</a>
+    <a href="https://gallery.so/backseats">collection</a>
+    <a href="mailto:gm@backseats.com">contact</a>
+  </nav>
+  <main class="hero">
+    <div>
+      <h1>backseats</h1>
+      <p>creator of art-toys on blockchains</p>
     </div>
-
-    <script>
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', function() {
-                const category = this.getAttribute('data-category');
-
-                // Remove active class from all links and blurbs
-                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-                document.querySelectorAll('.content-blurb').forEach(b => b.classList.remove('active'));
-
-                // Add active class to clicked link and corresponding blurb
-                this.classList.add('active');
-                document.getElementById(category).classList.add('active');
-            });
-        });
-    </script>
+  </main>
 </body>
 </html>
